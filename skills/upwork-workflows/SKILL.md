@@ -11,7 +11,7 @@ metadata:
 
 Use this skill for any task that spans multiple Upwork tools, moves money, or needs safe state handling.
 
-The server is self-describing. `search_tools` lists what the selected account can use, and `get_tool_help` returns any tool's live actions and complete parameter schema. Treat those as the source of truth for names, actions, and parameters, and never guess. What follows is the set of conventions that a single tool call does not reveal.
+The server is self-describing. Which discovery tools you have depends on the mode. In compact mode, `search_tools` lists what the selected account can use. In full-list mode, the tools are already registered and you call them directly. Either way, `get_tool_help` returns any tool's live actions and complete parameter schema. Treat it as the source of truth for names, actions, and parameters, and never guess. What follows is the set of conventions that a single tool call does not reveal.
 
 ## Start every workflow
 
@@ -26,11 +26,11 @@ The server is self-describing. `search_tools` lists what the selected account ca
 - Full-list mode registers Upwork tools directly. Some deliberately register only a brief description and a minimal schema, so call `get_tool_help` with `tool_name` whenever the actions or parameters are not fully spelled out.
 - Compact mode registers only `list_accounts`, `search_tools`, `execute_tool`, and `get_tool_help`. Call `search_tools` with `role` and a focused `query`, then `get_tool_help`, then `execute_tool` with `tool_name`, `action`, `org_uid`, `role`, and action-specific `params`.
 - If a call returns a `needs_details` response, it names the missing fields and inlines the field reference. Fill the gaps and retry in the same turn rather than reporting failure.
-- `set_tool_mode` switches between the two modes when the user wants fewer preloaded schemas or direct tool access. The change applies to new requests. If the tool list does not update, reconnect the plugin or restart the agent; do not promise it lands on the next call.
+- `set_tool_mode` switches between the two modes when the user wants fewer preloaded schemas or direct tool access. It is always available in compact mode; full-list agents that do not have it simply keep using the tools they already have, and can call `get_tool_help` for any tool's details. The change applies to new requests. If the tool list does not update, reconnect the plugin or restart the agent; do not promise it lands on the next call.
 
 ## Route by role
 
-Tools are role-scoped and reject a mismatched account, so route by journey and let `search_tools` confirm what the selected account actually has.
+Tools are role-scoped and reject a mismatched account, so route by journey. In compact mode, let `search_tools` confirm what the selected account actually has; in full-list mode, the registered tools themselves are that confirmation.
 
 - **Client** owns posting jobs, rate insights, freelancer search, invitations, proposal review, talent lists, offers, milestones, contract changes, and scheduling a video meeting in a message room.
 - **Freelancer** owns job search, saved jobs, proposals, profile edits, milestone submission, and responding to offers. Profile boosting can be read, and an existing Available Now badge or profile-boost ad can be switched off, paused, or stopped. Starting or increasing that spend, including turning Available Now on, is done on upwork.com and returns a link.
